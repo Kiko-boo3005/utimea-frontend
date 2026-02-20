@@ -116,10 +116,8 @@ export const Route = createFileRoute('/_authenticated/timetables/view/$id')({
 
       allTimetables.forEach((tt) => {
         const subjectCode = tt.timetableData.subject.code
-        
         if (!subjectMap.has(subjectCode)) {
           const teacher = tt.timetableData.teacher
-          console.log(teacher)
           const lecturerNames: string[] = []
 
           if (teacher?.name) {
@@ -248,10 +246,10 @@ export const Route = createFileRoute('/_authenticated/timetables/view/$id')({
                                     ) : entry ? (
                                       <div className='space-y-1'>
                                         <div className='font-semibold text-primary'>
-                                          {entry.timetableData.subject.code}
+                                          {entry.timetableData.subject.description || entry.timetableData.subject.code}
                                         </div>
                                         <div className='text-xs text-muted-foreground'>
-                                          {entry.timetableData.room.name} • {entry.timetableData.subjectType}
+                                          {entry.timetableData.room?.name ?? '-'} • {entry.timetableData.subjectType ?? '-'}
                                         </div>
                                       </div>
                                     ) : (

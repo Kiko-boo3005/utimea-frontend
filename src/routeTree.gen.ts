@@ -27,6 +27,8 @@ import { Route as AuthenticatedTeachersWelcomeRouteImport } from './routes/_auth
 import { Route as AuthenticatedTeachersNewRouteImport } from './routes/_authenticated/teachers/new'
 import { Route as AuthenticatedSubjectsNewRouteImport } from './routes/_authenticated/subjects/new'
 import { Route as AuthenticatedStudentsWelcomeRouteImport } from './routes/_authenticated/students/welcome'
+import { Route as AuthenticatedStudentsScheduleRouteImport } from './routes/_authenticated/students/schedule'
+import { Route as AuthenticatedStudentsNotificationsRouteImport } from './routes/_authenticated/students/notifications'
 import { Route as AuthenticatedStudentsNewRouteImport } from './routes/_authenticated/students/new'
 import { Route as AuthenticatedRoomsNewRouteImport } from './routes/_authenticated/rooms/new'
 import { Route as AuthenticatedMajorSectionsNewRouteImport } from './routes/_authenticated/major-sections/new'
@@ -155,6 +157,18 @@ const AuthenticatedStudentsWelcomeRoute =
   AuthenticatedStudentsWelcomeRouteImport.update({
     id: '/welcome',
     path: '/welcome',
+    getParentRoute: () => AuthenticatedStudentsRoute,
+  } as any)
+const AuthenticatedStudentsScheduleRoute =
+  AuthenticatedStudentsScheduleRouteImport.update({
+    id: '/schedule',
+    path: '/schedule',
+    getParentRoute: () => AuthenticatedStudentsRoute,
+  } as any)
+const AuthenticatedStudentsNotificationsRoute =
+  AuthenticatedStudentsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
     getParentRoute: () => AuthenticatedStudentsRoute,
   } as any)
 const AuthenticatedStudentsNewRoute =
@@ -363,6 +377,8 @@ export interface FileRoutesByFullPath {
   '/major-sections/new': typeof AuthenticatedMajorSectionsNewRoute
   '/rooms/new': typeof AuthenticatedRoomsNewRoute
   '/students/new': typeof AuthenticatedStudentsNewRoute
+  '/students/notifications': typeof AuthenticatedStudentsNotificationsRoute
+  '/students/schedule': typeof AuthenticatedStudentsScheduleRoute
   '/students/welcome': typeof AuthenticatedStudentsWelcomeRoute
   '/subjects/new': typeof AuthenticatedSubjectsNewRoute
   '/teachers/new': typeof AuthenticatedTeachersNewRoute
@@ -413,6 +429,8 @@ export interface FileRoutesByTo {
   '/major-sections/new': typeof AuthenticatedMajorSectionsNewRoute
   '/rooms/new': typeof AuthenticatedRoomsNewRoute
   '/students/new': typeof AuthenticatedStudentsNewRoute
+  '/students/notifications': typeof AuthenticatedStudentsNotificationsRoute
+  '/students/schedule': typeof AuthenticatedStudentsScheduleRoute
   '/students/welcome': typeof AuthenticatedStudentsWelcomeRoute
   '/subjects/new': typeof AuthenticatedSubjectsNewRoute
   '/teachers/new': typeof AuthenticatedTeachersNewRoute
@@ -465,6 +483,8 @@ export interface FileRoutesById {
   '/_authenticated/major-sections/new': typeof AuthenticatedMajorSectionsNewRoute
   '/_authenticated/rooms/new': typeof AuthenticatedRoomsNewRoute
   '/_authenticated/students/new': typeof AuthenticatedStudentsNewRoute
+  '/_authenticated/students/notifications': typeof AuthenticatedStudentsNotificationsRoute
+  '/_authenticated/students/schedule': typeof AuthenticatedStudentsScheduleRoute
   '/_authenticated/students/welcome': typeof AuthenticatedStudentsWelcomeRoute
   '/_authenticated/subjects/new': typeof AuthenticatedSubjectsNewRoute
   '/_authenticated/teachers/new': typeof AuthenticatedTeachersNewRoute
@@ -517,6 +537,8 @@ export interface FileRouteTypes {
     | '/major-sections/new'
     | '/rooms/new'
     | '/students/new'
+    | '/students/notifications'
+    | '/students/schedule'
     | '/students/welcome'
     | '/subjects/new'
     | '/teachers/new'
@@ -567,6 +589,8 @@ export interface FileRouteTypes {
     | '/major-sections/new'
     | '/rooms/new'
     | '/students/new'
+    | '/students/notifications'
+    | '/students/schedule'
     | '/students/welcome'
     | '/subjects/new'
     | '/teachers/new'
@@ -618,6 +642,8 @@ export interface FileRouteTypes {
     | '/_authenticated/major-sections/new'
     | '/_authenticated/rooms/new'
     | '/_authenticated/students/new'
+    | '/_authenticated/students/notifications'
+    | '/_authenticated/students/schedule'
     | '/_authenticated/students/welcome'
     | '/_authenticated/subjects/new'
     | '/_authenticated/teachers/new'
@@ -776,6 +802,20 @@ declare module '@tanstack/react-router' {
       path: '/welcome'
       fullPath: '/students/welcome'
       preLoaderRoute: typeof AuthenticatedStudentsWelcomeRouteImport
+      parentRoute: typeof AuthenticatedStudentsRoute
+    }
+    '/_authenticated/students/schedule': {
+      id: '/_authenticated/students/schedule'
+      path: '/schedule'
+      fullPath: '/students/schedule'
+      preLoaderRoute: typeof AuthenticatedStudentsScheduleRouteImport
+      parentRoute: typeof AuthenticatedStudentsRoute
+    }
+    '/_authenticated/students/notifications': {
+      id: '/_authenticated/students/notifications'
+      path: '/notifications'
+      fullPath: '/students/notifications'
+      preLoaderRoute: typeof AuthenticatedStudentsNotificationsRouteImport
       parentRoute: typeof AuthenticatedStudentsRoute
     }
     '/_authenticated/students/new': {
@@ -1073,12 +1113,17 @@ const AuthenticatedRoomsRouteWithChildren =
 
 interface AuthenticatedStudentsRouteChildren {
   AuthenticatedStudentsNewRoute: typeof AuthenticatedStudentsNewRoute
+  AuthenticatedStudentsNotificationsRoute: typeof AuthenticatedStudentsNotificationsRoute
+  AuthenticatedStudentsScheduleRoute: typeof AuthenticatedStudentsScheduleRoute
   AuthenticatedStudentsWelcomeRoute: typeof AuthenticatedStudentsWelcomeRoute
   AuthenticatedStudentsEditIdRoute: typeof AuthenticatedStudentsEditIdRoute
 }
 
 const AuthenticatedStudentsRouteChildren: AuthenticatedStudentsRouteChildren = {
   AuthenticatedStudentsNewRoute: AuthenticatedStudentsNewRoute,
+  AuthenticatedStudentsNotificationsRoute:
+    AuthenticatedStudentsNotificationsRoute,
+  AuthenticatedStudentsScheduleRoute: AuthenticatedStudentsScheduleRoute,
   AuthenticatedStudentsWelcomeRoute: AuthenticatedStudentsWelcomeRoute,
   AuthenticatedStudentsEditIdRoute: AuthenticatedStudentsEditIdRoute,
 }

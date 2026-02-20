@@ -3,7 +3,14 @@ import { apiClient, type ApiResponse, type PaginationResponse, type PageAndFilte
 export type User = {
   id: number
   email: string
+  name?: string
+  phoneNumber?: string | null
+  batch?: string | null
   role: {
+    id: number
+    name: string
+  } | null
+  majorSection?: {
     id: number
     name: string
   } | null

@@ -11,7 +11,9 @@ export const Route = createFileRoute('/_authenticated/students/welcome')({
         to: '/sign-in',
       })
     }
-    if (auth.user?.role.toLowerCase() !== 'student') {
+    const roleValue = auth.user?.role
+    const roleName = typeof roleValue === 'string' ? roleValue : (roleValue?.name ?? '')
+    if (!roleName || roleName.toLowerCase() !== 'student') {
       throw redirect({
         to: '/sign-in',
       })

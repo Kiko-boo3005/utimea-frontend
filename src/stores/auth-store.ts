@@ -8,11 +8,19 @@ interface AuthUser {
   email: string
   role: string
   userId: number
+  // Add these lines below
+  name?: string 
+  majorSection?: {
+    id: number
+    name: string
+  }
 }
 
 interface AuthState {
   auth: {
     user: AuthUser | null
+    academicSelection?: { timetableInfoId?: number | null; academicYearId?: number | null; semester?: string | null; majorSectionYearId?: number | null; majorSectionId?: number | null } | null
+    setAcademicSelection?: (selection: { timetableInfoId?: number | null; academicYearId?: number | null; semester?: string | null; majorSectionYearId?: number | null; majorSectionId?: number | null } | null) => void
     setUser: (user: AuthUser | null) => void
     accessToken: string
     setAccessToken: (accessToken: string) => void
@@ -30,6 +38,8 @@ export const useAuthStore = create<AuthState>()((set) => {
   return {
     auth: {
       user: initUser,
+      // persisted academic selection for students
+      academicSelection: initUser?.academicSelection ?? null,
       setUser: (user) => {
         if (user) {
           setCookie(USER_DATA, JSON.stringify(user))
@@ -38,6 +48,21 @@ export const useAuthStore = create<AuthState>()((set) => {
         }
         set((state) => ({ ...state, auth: { ...state.auth, user } }))
       },
+      setAcademicSelection: (selection) =>
+        set((state) => {
+          // persist selection alongside user cookie
+          try {
+            const currentUser = state.auth.user
+            if (currentUser) {
+              const userWithSelection = { ...currentUser, academicSelection: selection }
+              setCookie(USER_DATA, JSON.stringify(userWithSelection))
+              return { ...state, auth: { ...state.auth, user: userWithSelection, academicSelection: selection } }
+            }
+          } catch (e) {
+            // ignore
+          }
+          return { ...state, auth: { ...state.auth, academicSelection: selection } }
+        }),
       accessToken: initToken,
       setAccessToken: (accessToken) =>
         set((state) => {
@@ -55,7 +80,7 @@ export const useAuthStore = create<AuthState>()((set) => {
           removeCookie(USER_DATA)
           return {
             ...state,
-            auth: { ...state.auth, user: null, accessToken: '' },
+            auth: { ...state.auth, user: null, accessToken: '', academicSelection: null },
           }
         }),
     },

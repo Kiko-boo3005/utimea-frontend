@@ -45,44 +45,50 @@ export function Students() {
     }
   }
 
-  const handleImportExcel = async (file: File) => {
+  const handleImportExcel = async (file: File): Promise<{
+    successCount: number
+    failureCount: number
+    totalCount: number
+    errors?: Array<{ rowNumber: number; column?: string; message: string }>
+  }> => {
     try {
-      const result = await studentsService.importFromExcel(file)
-      
-    // Invalidate queries to refresh the list
-    queryClient.invalidateQueries({ queryKey: ['students'] })
-      
+      const result: any = await studentsService.importFromExcel(file)
+
+      // Invalidate queries to refresh the list
+      queryClient.invalidateQueries({ queryKey: ['students'] })
+
       // Check if result is valid - be more lenient
       if (!result || typeof result !== 'object') {
         toast.error('Failed to import students: Invalid response from server')
         if (import.meta.env.DEV) {
           console.error('Invalid result:', result)
         }
-        return
+        return { successCount: 0, failureCount: 0, totalCount: 0, errors: [] }
       }
-      
+
       // Ensure result has expected structure (at least one of these should exist)
-      const hasValidStructure = 
-        result.successCount !== undefined || 
-        result.failureCount !== undefined || 
+      const hasValidStructure =
+        result.successCount !== undefined ||
+        result.failureCount !== undefined ||
         result.totalCount !== undefined ||
         result.errors !== undefined
-      
+
       if (!hasValidStructure) {
         toast.error('Failed to import students: Unexpected response format')
         if (import.meta.env.DEV) {
           console.error('Unexpected result format:', result)
         }
-        return
+        return { successCount: 0, failureCount: 0, totalCount: 0, errors: [] }
       }
-      
+
       // Use default values if properties are missing
       const successCount = result.successCount ?? 0
       const failureCount = result.failureCount ?? 0
-      
+      const totalCount = result.totalCount ?? successCount + failureCount
+
       // Show individual toast for each error
       if (result.errors && result.errors.length > 0) {
-        result.errors.forEach((error, index) => {
+        result.errors.forEach((error: any, index: number) => {
           setTimeout(() => {
             toast.error(
               `Row ${error.rowNumber}${error.column ? ` (${error.column})` : ''}: ${error.message}`,
@@ -93,7 +99,7 @@ export function Students() {
           }, index * 300) // Stagger toasts by 300ms
         })
       }
-      
+
       // Show success/warning summary
       if (successCount > 0 && failureCount === 0) {
         // All succeeded
@@ -122,17 +128,26 @@ export function Students() {
             }
           )
         }, (result.errors?.length || 0) * 300)
-      } else if (successCount === 0 && failureCount === 0 && result.totalCount > 0) {
+      } else if (successCount === 0 && failureCount === 0 && totalCount > 0) {
         // Edge case: totalCount exists but no success/failure counts - assume success
         setTimeout(() => {
-          toast.success(`Successfully imported ${result.totalCount} student(s)!`, {
+          toast.success(`Successfully imported ${totalCount} student(s)!`, {
             duration: 3000,
           })
         }, (result.errors?.length || 0) * 300)
       }
+
+      // Return a normalized result matching the dialog's expected shape
+      return {
+        successCount,
+        failureCount,
+        totalCount,
+        errors: result.errors ?? [],
+      }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Failed to import students'
       toast.error(errorMessage)
+      throw error
     }
   }
 

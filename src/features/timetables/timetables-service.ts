@@ -207,4 +207,12 @@ export const timetablesService = {
     const response = await apiClient.post<ApiResponse<string>>('/api/timetables/generate', request)
     return response.data.data
   },
+
+  // Add this inside the timetablesService object
+  getByStudentMajorSection: async (majorSectionId: number): Promise<Timetable[]> => {
+    const response = await apiClient.get<ApiResponse<Timetable[]>>(
+      `/api/timetables/student/${majorSectionId}`
+    )
+    return response.data.data as Timetable[]
+  },
 }

@@ -31,7 +31,7 @@ type DataTableProps<TData> = {
   // Server-side pagination props
   pageCount?: number
   totalItems?: number
-  onPaginationChange?: (pagination: PaginationState) => void
+  onPaginationChange?: React.Dispatch<React.SetStateAction<PaginationState>>
   pagination?: PaginationState
 }
 
@@ -55,7 +55,7 @@ export function DataTable<TData>({
   })
 
   const pagination = controlledPagination ?? internalPagination
-  const setPagination = onPaginationChange ?? setInternalPagination
+  const setPagination = (onPaginationChange as any) ?? setInternalPagination
 
   const table = useReactTable({
     data,

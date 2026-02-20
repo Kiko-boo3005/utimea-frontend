@@ -15,18 +15,18 @@ export function SignIn() {
 
   return (
     <AuthLayout>
-      <Card className='gap-4'>
-        <CardHeader>
+      <Card className='gap-4 max-h-[90vh] overflow-y-auto'>
+        <CardHeader className='sticky top-0 bg-background z-10 pb-4'>
           <CardTitle className='text-lg tracking-tight'>Sign in</CardTitle>
           <CardDescription>
             Enter your email and password below to <br />
             log into your account
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className='pb-4'>
           <UserAuthForm redirectTo={redirect} />
         </CardContent>
-        <CardFooter>
+        <CardFooter className='sticky bottom-0 bg-background pt-4 border-t'>
           <p className='px-8 text-center text-sm text-muted-foreground'>
             By clicking sign in, you agree to our{' '}
             <a

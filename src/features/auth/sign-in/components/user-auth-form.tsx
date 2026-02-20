@@ -6,6 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Loader2, LogIn } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { usersService } from '@/features/users/users-service'
 import { cn } from '@/lib/utils'
 import { authService } from '@/features/auth/auth-service'
 import { Button } from '@/components/ui/button'
@@ -51,22 +52,32 @@ export function UserAuthForm({
     },
   })
 
+  
+
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
-
     try {
-      const response = await authService.login({
-        email: data.email,
-        password: data.password,
-      })
+      const response = await authService.login({ email: data.email, password: data.password })
 
-      // Set user and access token
+      // Set access token first so subsequent API calls include auth
+      auth.setAccessToken(response.token)
+
+      // Fetch full user details (includes majorSection for students)
+      let fullUser: any = null
+      try {
+        fullUser = await usersService.getById(response.userId)
+      } catch (err) {
+        fullUser = null
+      }
+
+
       auth.setUser({
         email: response.email,
         role: response.role,
         userId: response.userId,
+        name: fullUser?.name ?? undefined,
+        majorSection: fullUser?.majorSection ?? undefined,
       })
-      auth.setAccessToken(response.token)
 
       // Determine redirect path based on role
       let targetPath = redirectTo
@@ -95,11 +106,7 @@ export function UserAuthForm({
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-3', className)}
-        {...props}
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)} className={cn('grid gap-3', className)} {...props}>
         <FormField
           control={form.control}
           name='email'
@@ -123,12 +130,6 @@ export function UserAuthForm({
                 <PasswordInput placeholder='********' {...field} />
               </FormControl>
               <FormMessage />
-              {/* <Link
-                to='/forgot-password'
-                className='absolute end-0 -top-0.5 text-sm font-medium text-muted-foreground hover:opacity-75'
-              >
-                Forgot password?
-              </Link> */}
             </FormItem>
           )}
         />
